@@ -109,7 +109,7 @@ $1: cxxFlagsCompExtra = $3
 $1: $2
 	@echo "Linking $$@"
 	mkdir -p $$(dir $$@)
-	$$(cxx) $$(cxxFlags) $$(cxxFlagsLink) $4 $$^ -o $$@
+	$$(cxx) $$(cxxFlags) $$(cxxFlagsLink) $$^ -o $$@ $4
 endef
 
 
@@ -182,7 +182,7 @@ objects=$(addprefix $(buildDir)/,$(patsubst %.cpp,%.obj,$(call sources,$1)))
 # Output File Path
 # 1 - Input path
 # 2 - Type
-file=$(buildDir)/$1.$(call fileExt,$2)
+outputFile=$(buildDir)/$1.$(call fileExt,$2)
 
 
 # Output File Extension
@@ -218,7 +218,7 @@ Compile Flags : $4
 Linker Flags  : $5
 Source Files  : $(call sources,$1)
 Object Files  : $(call objects,$1)
-Output File   : $(call file,$1,$2)
+Output File   : $(call outputFile,$1,$2)
 endef
 
 
@@ -249,7 +249,7 @@ endef
 
 # Dependency Files
 # 1 - Dependency input paths
-depFiles=$(foreach v,$1,$(call file,$v,$($(v)Type)))
+depFiles=$(foreach v,$1,$(call outputFile,$v,$($(v)Type)))
 
 
 # Define Module Rules
@@ -257,13 +257,13 @@ depFiles=$(foreach v,$1,$(call file,$v,$($(v)Type)))
 rules=$(eval $(call rulesTempl,$1,$($(1)Type),$($(1)Deps),$($(1)CFlags),$($(1)LFlags),$($(1)RunDeps)))
 define rulesTempl
 # Define the file rule
-$(call $(call fileRuleName,$2),$(call file,$1,$2),$(call objects,$1) $(call depFiles,$3),$4,$5)
+$(call $(call fileRuleName,$2),$(call outputFile,$1,$2),$(call objects,$1) $(call depFiles,$3),$4,$5)
 
 # Define the alias rule
-$(call aliasRule,$1,$(call file,$1,$2))
+$(call aliasRule,$1,$(call outputFile,$1,$2))
 
 # Define the run rule (only for executables)
-$(if $(filter exec,$2),$(call runRule,$(call rname,$1),$(call file,$1,$2),$6))
+$(if $(filter exec,$2),$(call runRule,$(call rname,$1),$(call outputFile,$1,$2),$6))
 endef
 
 
