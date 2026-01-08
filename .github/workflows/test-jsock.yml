@@ -21,10 +21,32 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y g++ make libncurses-dev
 
-    - name: Copy Maker makefile to jsock submodule
+    - name: Setup jsock with convention-based build
       run: |
+        # Copy Maker makefile
         cp makefile test-projects/jsock/makefile
-        cp parser.pl test-projects/jsock/parser.pl
+
+        # Create per-module makefiles (convention-based approach)
+        cat > test-projects/jsock/jsock/makefile <<'EOF'
+        moduleType = slib
+        moduleDeps =
+        moduleCompFlags =
+        moduleLinkFlags =
+        EOF
+
+        cat > test-projects/jsock/demos/chat/client/makefile <<'EOF'
+        moduleType = exec
+        moduleDeps = jsock
+        moduleCompFlags = -I .
+        moduleLinkFlags = -l ncurses
+        EOF
+
+        cat > test-projects/jsock/demos/chat/server/makefile <<'EOF'
+        moduleType = exec
+        moduleDeps = jsock
+        moduleCompFlags = -I .
+        moduleLinkFlags = -l ncurses
+        EOF
 
     - name: Build jsock library
       working-directory: test-projects/jsock

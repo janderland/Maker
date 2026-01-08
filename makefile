@@ -280,7 +280,7 @@ headerDepFiles=$(shell if [ -d $(buildDir) ]; then find $(buildDir) -iname *.dep
 $(call debug,Configuration)
 $(call debug,=============)
 
-moduleFiles=$(shell find . -iname makefile -mindepth 1 | cut -c3-)
+moduleFiles=$(shell find . -iname makefile -mindepth 2 | cut -c3-)
 $(foreach f,$(moduleFiles),$(call parseModule,$f))
 
 
